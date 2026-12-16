@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cardnews Reel"
+  short_description: "Save AI tokens with scripted card-news Reel production"
+  default_prompt: "Use $cardnews-reel to turn my topic into a visual card-news Reel using browser ChatGPT images, without narration or timed subtitles."
