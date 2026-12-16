@@ -2,8 +2,16 @@
 
 <div align="center">
 
-**Turn one story into ChatGPT image cards and a vertical Reel.**<br>
-기획안 하나로 카드 이미지를 만들고, 로컬에서 릴스로 합성하세요.
+<h2>Save your Codex tokens.<br>Let ChatGPT generate the images.</h2>
+
+Use your existing ChatGPT account in the browser. **No separate image API key required.**<br>
+Render your Reel locally with FFmpeg using **zero AI tokens for video rendering**.
+
+**기존 ChatGPT 계정으로 카드 이미지를 만들고, 별도 이미지 API 키 없이 릴스를 제작하세요.**<br>
+반복되는 프롬프트는 Python이 채우고, 영상 합성은 AI 토큰 없이 FFmpeg가 처리합니다.
+
+<sub>Planning and browser control can still use Codex tokens. ChatGPT image limits apply.</sub><br>
+<sub>기획과 브라우저 제어에는 Codex 토큰이 쓰일 수 있으며, ChatGPT 이미지 생성 한도가 적용됩니다.</sub>
 
 ![Python](https://img.shields.io/badge/Python-3-6546ab) ![FFmpeg](https://img.shields.io/badge/FFmpeg-H.264-22685d) ![Video](https://img.shields.io/badge/1080×1920-24_fps-453280)
 
