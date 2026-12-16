@@ -8,3 +8,15 @@ browser*/
 output/
 cards/
 publication.json
+.cardnews-reel/
+jobs/
+chat/
+instagram/
+account.json
+pending.txt
+*.sqlite*
+*.log
+*.mp4
+*.har
+*.zip
+storyboard.json

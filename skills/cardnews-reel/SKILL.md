@@ -38,51 +38,23 @@ Save `storyboard.json` using [references/workflow.md](references/workflow.md).
 Prepare the scenario and prompts without asking for redundant approval. Honour
 any user-requested planning checkpoint before generating or publishing.
 
-## Generate and collect
+## Run the installed studio
 
-Use the user's signed-in **browser ChatGPT**, not an image API or a different
-image tool unless the user chooses that alternative. Read the browser tool's
-current documentation before using it. A functioning browser-control tool or
-an installed local collector is required; do not claim that this skill supplies
-those capabilities automatically.
+Use the installed launcher at `~/.cardnews-reel/reel` (or the user's configured
+CARDNEWS_HOME). If missing, point to the repository installer. The user runs
+`sh install.sh --login` in an interactive terminal and completes both sign-ins
+directly in their browser. Never request passwords, verification codes or cookies.
 
-Run `scripts/cards.py prompts --plan <storyboard.json>` to write one prompt per
-card. Use one dedicated ChatGPT conversation per Reel, select image creation
-when available, send prompts in order and keep the visual system consistent.
-Collect each completed original into `cards/01.png`, `cards/02.png`, etc.
-Use supported download/file tools or a configured collector. Do not scrape
-private endpoints, export cookies or share ChatGPT sessions. Respect the
-service's applicable terms and limits; stop on login, quota or access errors.
+Write the plan outside the repository. Use the schema in references/workflow.md.
+For preview, execute `~/.cardnews-reel/reel run storyboard.json`. For an explicit
+publication request naming a target, use the same command with
+`--publish ACCOUNT` only after confirming the requested handle. Never infer
+an account from a session. Keep the same plan for a preview and its publication.
+The runner normalizes card filenames, collects browser images, renders the MP4
+and optionally uploads. Do not send additional prompts or clicks in parallel.
 
-Keep a sent/completed checklist in the working directory. After interruption,
-inspect the existing conversation and collected files before sending again.
-Never overwrite an unrelated draft or duplicate an uncertain request.
-
-## Render
-
-Run `scripts/cards.py render --plan <storyboard.json> --output <output-dir>`.
-Python 3, Pillow, ffmpeg and ffprobe must be available. The helper produces a
-1080×1920 H.264 MP4, a caption file, and a manifest. No voice or timed subtitle
-track is generated. Optional `--music <local-audio-file>` adds music the user
-may use. Preserve the user's chosen background-music preference.
-
-Check card order, readable text, image dimensions and file integrity. Do not
-substitute lengthy creative review when the user has disabled it. If generated
-card text is wrong, fix the affected card rather than silently publishing it.
-
-## Publish
-
-Publish only when the user requested publication to an identified account.
-Otherwise deliver the local preview. A connector, supported browser tool or
-separately configured uploader must perform publishing; this package contains
-no Instagram credentials or bundled account connection.
-
-Verify the active account before upload. Use the final caption and enable the
-applicable AI disclosure. Record `submitting` with `scripts/cards.py record`
-immediately before Share, then `published` with the observed post URL after
-verification. Run `status` first: a `submitting` record requires reconciliation,
-not another upload. A published record must not be silently resubmitted.
-
-Report the local artifact or verified post URL and the actual completion state.
-Do not advertise unattended execution, official API access or automatic
-translation unless those features are separately configured and verified.
+Report the printed job directory and actual status. On pending.txt stop for
+manual inspection. On submitting, inspect recent posts before any further action.
+Never delete journals to retry or assume publication from the existence of a video.
+For local music use the manual render command with --music and deliver a preview.
+The automatic publishing route currently renders silent video only.

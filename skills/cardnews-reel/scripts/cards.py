@@ -46,7 +46,9 @@ def render(path,output,music=None):
     from PIL import Image
     path,p,images=read_plan(path);output=Path(output).resolve();output.mkdir(parents=True,exist_ok=True)
     ffmpeg,ffprobe=shutil.which('ffmpeg'),shutil.which('ffprobe')
-    if not ffmpeg or not ffprobe:raise RuntimeError('Install ffmpeg and ffprobe first')
+    if not ffmpeg:
+        import imageio_ffmpeg
+        ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     journal=output/'publication.json'
     if journal.exists() and json.loads(journal.read_text()).get('state') in ('submitting','published'):
         raise ValueError('Output is already submitted; use a new output folder for a revision')
@@ -77,8 +79,16 @@ def render(path,output,music=None):
         else:cmd+=['-an']
         cmd+=['-vf','fps=24','-t',str(duration),'-c:v','libx264','-threads','2','-preset','fast','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart',str(target)]
         subprocess.run(cmd,check=True,timeout=600)
-        meta=json.loads(subprocess.check_output([ffprobe,'-v','error','-show_entries','format=duration:stream=codec_type,width,height','-of','json',str(target)]))
-        if abs(float(meta['format']['duration'])-duration)>.15:raise RuntimeError('Unexpected video duration')
+        if ffprobe:
+            actual = float(subprocess.check_output([ffprobe, '-v', 'error', '-show_entries',
+                'format=duration', '-of', 'csv=p=0', str(target)]))
+        else:
+            report = subprocess.run([ffmpeg, '-i', str(target), '-f', 'null', '-'],
+                                    capture_output=True, text=True, check=True, timeout=180)
+            h, m, sec = re.search(r'Duration: (\d+):(\d+):([\d.]+)', report.stderr).groups()
+            actual = int(h)*3600 + int(m)*60 + float(sec)
+        if abs(actual-duration) > .15:
+            raise RuntimeError('Unexpected video duration')
         shutil.copy2(target,output/'reel.mp4')
     (output/'caption.txt').write_text(p['caption'],encoding='utf-8')
     atomic(output/'manifest.json',{'digest':digest.hexdigest(),'title':p.get('title',''),'cards':len(images),'duration':duration,'narration':False,'timed_subtitles':False,'music':bool(music),'video':str(output/'reel.mp4')})
@@ -96,6 +106,13 @@ def record(output,account,state,url=None):
     if state=='published' and not re.fullmatch(r'https://www\.instagram\.com/(?:[A-Za-z0-9_.]+/)?(?:reel|p)/[A-Za-z0-9_-]+/?',url or ''):raise ValueError('Verified Instagram URL required')
     atomic(path,{'account':account,'state':state,'url':url,'digest':manifest['digest']})
     return state
+
+
+def status(output):
+    journal = Path(output) / 'publication.json'
+    if journal.exists():
+        return json.loads(journal.read_text(encoding='utf-8'))
+    return {'state': 'not_submitted'}
 
 
 def main():
