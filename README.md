@@ -1,29 +1,45 @@
-# Cardnews Reel Skill
+![Cardnews Reel](benchmarks/hero.svg)
 
-**Use AI for the story. Use scripts for the repetition.**
+<div align="center">
 
-토큰 절약을 핵심으로 설계한 카드뉴스 릴스 스킬입니다. 시나리오와 이미지
-프롬프트에 AI를 쓰고, 반복적인 파일 처리·검증·영상 합성은 스크립트로
-처리합니다. 매번 대화 전체를 다시 읽고 편집을 지시하는 낭비를 줄입니다.
+**Turn one story into ChatGPT image cards and a vertical Reel.**<br>
+기획안 하나로 카드 이미지를 만들고, 로컬에서 릴스로 합성하세요.
+
+![Python](https://img.shields.io/badge/Python-3-6546ab) ![FFmpeg](https://img.shields.io/badge/FFmpeg-H.264-22685d) ![Video](https://img.shields.io/badge/1080×1920-24_fps-453280)
+
+[Benchmark](#benchmark) · [Install](#install) · [Workflow](skills/cardnews-reel/references/workflow.md) · [Scope](#scope)
+
+</div>
+
+## Benchmark
+
+**6장 예시에서 두 단계의 텍스트 합계는 1,675 → 1,114토큰으로 33.5% 감소했습니다.**
+기획안과 이미지 요청문을 각각 한 번씩 센 로컬 모의 실험입니다.
+실제 Codex와 ChatGPT의 전체 사용량 절감률은 아직 알 수 없습니다.
+
+| Six-card local replay | Codex direct¹ | Codex + ChatGPT collector¹ |
+| :--- | ---: | ---: |
+| Planner JSON output | 887 | 326 |
+| Image prompt text, six requests | 788 | 788 |
+| Collection + MP4 rendering | 0 model calls | 0 model calls |
+| Simulated publication journal | 0 model calls | 0 model calls |
+| **Text across both handoffs** | **1,675** | **1,114** |
+| Live end-to-end token usage | Unknown | Unknown |
+
+¹ Both routes are simulations. The direct planner writes six full prompts.
+The collector route expands a compact plan locally. The same 788 tokens of
+prompt text reach the image step either way. Counting text at both boundaries
+counts repeated words twice. A direct workflow using the same template could
+save just as much.
+
+**Where the 561 tokens disappear**
 
 ![Six-card example with 63.2% fewer planner output tokens, from 887 to 326](benchmarks/tokens.svg)
 
-**카드 6장 예시에서 기획 단계 출력 887 → 326토큰, 561토큰 절약(63.2%).**
-AI가 카드마다 반복하던 디자인 지시문을 Python이 채웁니다. 전체 작업의 토큰 사용량이나 비용 절감률은 별도로 측정하지 않았습니다.
-
-Topic → AI storyboard → browser ChatGPT card images → collection → Reel → publishing.
-
-A skill for coding agents with browser control and local file tools. No voiceover
-or timed subtitles. Headlines and explanations are designed into each card.
-Optional background music comes from a local audio file you may use.
-
-## Why token-efficient?
-
-- Plan once; keep a reusable storyboard and one prompt per card.
-- Reuse collected images rather than regenerate the entire sequence.
-- Render, validate and record publication with deterministic Python/FFmpeg.
-- With a configured collector, follow its progress instead of repeatedly sending
-  screenshots and full conversations back to an agent.
+The chart isolates planner output. The table also counts image request text.
+Neither measures billing, image inference, model context, browser actions,
+retries or live publishing. A live comparison needs matched usage records
+from both services through confirmed publication.
 
 <details>
 <summary>Reproduce the token comparison</summary>
@@ -35,9 +51,11 @@ The other stores shared instructions once and lets `cards.py prompts` produce
 those same prompts locally.
 
 ```sh
-python3 -m pip install tiktoken
-python3 benchmarks/tokens.py
+python3 -m pip install tiktoken Pillow
+python3 benchmarks/replay.py
 ```
+
+Install FFmpeg and ffprobe first. The [replay](benchmarks/replay.py) compares prompt strings and input digests, collects placeholder images, renders two 18-second MP4s and tests the publication journal in temporary folders. No accounts are contacted.
 
 These are text counts for a fixed example. Actual savings depend on the plan.
 The browser still sends full prompts to ChatGPT. Input tokens, agent actions,
@@ -45,6 +63,13 @@ image generation and publishing are outside this comparison. Account limits
 and third-party charges still apply.
 
 </details>
+
+## Workflow
+
+Topic → AI storyboard → browser ChatGPT cards → collection → local MP4 → optional publishing.
+
+Headlines are part of the artwork. Add a local music track if desired.
+No voiceover or timed subtitles.
 
 ## Install
 
