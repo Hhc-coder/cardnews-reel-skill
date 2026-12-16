@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340" role="img" aria-labelledby="title desc">
+<title id="title">63.2% fewer planner output tokens</title>
+<desc id="desc">Six-card example. Full prompts use 887 tokens. A compact plan uses 326, saving 561.</desc>
+<rect width="960" height="340" rx="22" fill="#101820"/>
+<g font-family="Arial, sans-serif" fill="#f6fafb">
+<text x="40" y="49" font-size="18" letter-spacing="2" fill="#b5c4cf">PLANNER OUTPUT  /  6 CARDS</text>
+<text x="38" y="123" font-size="60" font-weight="bold" fill="#6bf1bf">63.2% fewer tokens</text>
+<text x="920" y="118" text-anchor="end" font-size="26">561 saved</text>
+<g font-size="22">
+<text x="40" y="190">Full prompts</text>
+<text x="40" y="249">Compact plan</text>
+<rect x="225" y="169" width="600" height="24" rx="5" fill="#aebfce"/>
+<rect x="225" y="228" width="600" height="24" rx="5" fill="#263846"/>
+<rect x="225" y="228" width="220.52" height="24" rx="5" fill="#6bf1bf"/>
+<g text-anchor="end" font-weight="bold"><text x="920" y="190">887</text><text x="920" y="249" fill="#6bf1bf">326</text></g>
+</g>
+<text x="40" y="306" font-size="18" fill="#b5c4cf">Example JSON token counts · o200k_base · Excludes browser and image generation</text>
+</g></svg>
