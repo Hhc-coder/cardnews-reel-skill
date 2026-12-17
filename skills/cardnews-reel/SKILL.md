@@ -43,7 +43,10 @@ any user-requested planning checkpoint before generating or publishing.
 Use the installed launcher at `~/.cardnews-reel/reel` (or the user's configured
 CARDNEWS_HOME). If missing, point to the repository installer. The user runs
 `sh install.sh --login` in an interactive terminal and completes both sign-ins
-directly in their browser. Never request passwords, verification codes or cookies.
+directly in their browser. Use regular Chrome for ChatGPT. Load the installed
+extension folder printed by setup at chrome://extensions in Developer mode.
+Instagram uses a separate Chromium window. Collection is experimental.
+Never request passwords, verification codes or cookies.
 
 Write the plan outside the repository. Use the schema in references/workflow.md.
 For preview, execute `~/.cardnews-reel/reel run storyboard.json`. For an explicit

@@ -29,11 +29,23 @@ cd cardnews-reel-skill
 sh install.sh --login
 ```
 
-1. Sign in to ChatGPT in the dedicated Chromium window. Return to the terminal and press Enter.
-2. Enter your Instagram handle and sign in there too, or press Enter to skip Instagram.
-3. Open a fresh Codex session. Try **$cardnews-reel Make four Korean cards about accent colors. Preview only.**
+**Experimental Chrome extension preview.** The local handshake worked, but the
+two-card smoke test timed out before collection. End-to-end publishing is unverified.
 
-**처음 한 번만** 전용 브라우저에서 직접 로그인하세요. 인스타그램은 선택 사항입니다.
+1. Sign in to ChatGPT in regular Google Chrome. Leave Chrome open.
+2. Go to `chrome://extensions`, enable Developer mode, choose **Load unpacked**
+   and select the installed folder printed by setup (default `~/.cardnews-reel/extension`).
+   The source folder in the checkout lacks the generated local pairing key.
+3. In the terminal enter your Instagram handle and sign in to the separate
+   Chromium window, or press Enter to skip Instagram.
+4. Open a fresh Codex session. The extension checks for jobs every minute.
+   Click its toolbar icon to check immediately. Reload it after installer updates.
+
+**실험 버전입니다.** 일반 Chrome에서 ChatGPT에 로그인하고 `chrome://extensions` →
+개발자 모드 → 압축해제된 확장 프로그램 로드에서 설치 시 출력된 폴더를 선택하세요.
+인스타그램은 별도 창에서 로그인하며 생략할 수 있습니다.
+로컬 연결 후 이미지 수집 테스트가 시간 초과되어 전체 동작은 아직 미확인입니다.
+
 새 Codex 대화에서 `$cardnews-reel 방에 포인트 컬러를 넣는 법을 카드 4장으로 만들어줘`라고 요청하세요.
 게시하려면 계정 이름과 게시 요청을 함께 적으세요. 세션 만료 시 다시 로그인하세요.
 
@@ -61,9 +73,10 @@ The dashboard opens a local snapshot. Run it again to refresh.
 
 ### Recovery and privacy
 
-- Dedicated profiles, cookies, account binding, generated files and publication
-  journals stay in `~/.cardnews-reel`. Keep this folder private. Sign in directly
-  on the service websites. Never paste credentials into Codex or a plan.
+- ChatGPT stays signed in through your Chrome profile. The Instagram profile,
+  local pairing key, generated files and journals live in `~/.cardnews-reel`.
+  Keep both locations private. The extension can access chatgpt.com and checks
+  a loopback receiver on port 18768. Never share the installed extension folder.
 - Prompts go to ChatGPT. Publishing sends video and caption to Instagram.
   No project server is required. Only automate where permitted by the services.
 - Reuse the same plan to resume. If `pending.txt` exists, inspect the last chat

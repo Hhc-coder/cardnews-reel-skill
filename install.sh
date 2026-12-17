@@ -20,11 +20,23 @@ py="$home/venv/bin/python"
 "$py" -m playwright install chromium
 if [ "$dest" != "$src" ]; then
   mkdir -p "$dest/scripts" "$dest/agents" "$dest/references"
-  for f in SKILL.md agents/openai.yaml references/workflow.md scripts/cards.py scripts/studio.py scripts/instagram.py; do
+  for f in SKILL.md agents/openai.yaml references/workflow.md scripts/cards.py scripts/studio.py scripts/instagram.py scripts/collector.py; do
     cp "$src/$f" "$dest/$f"
   done
   touch "$dest/.managed-cardnews"
 fi
+mkdir -p "$home/extension"
+cp extension/manifest.json extension/content.js extension/worker.js "$home/extension/"
+"$py" - "$home" <<'PYKEY'
+import secrets, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+key = root / "extension.key"
+if not key.exists():
+    key.write_text(secrets.token_hex(32))
+(root / "extension/local.js").write_text("const REEL_KEY = " + repr(key.read_text().strip()) + ";")
+PYKEY
+echo "In chrome://extensions enable Developer mode and Load unpacked: $home/extension"
 cat > "$home/reel" <<EOF
 #!/bin/sh
 export CARDNEWS_HOME="$home"

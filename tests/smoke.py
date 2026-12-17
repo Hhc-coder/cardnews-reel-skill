@@ -19,11 +19,18 @@ def blocked(fn):
 
 with TemporaryDirectory() as tmp, studio.sync_playwright() as pw:
     studio.HOME = root = Path(tmp)
-    browser = pw.chromium.launch()
-    page = browser.new_page()
-    page.route("**/*", lambda route: route.abort())
-    page.set_content("""
-    <textarea id="prompt-textarea"></textarea>
+    import shutil
+    import secrets
+    import threading
+    key = secrets.token_hex(32)
+    (root / "extension.key").write_text(key)
+    ext = root / "extension"
+    shutil.copytree(Path(__file__).resolve().parents[1] / "extension", ext)
+    (ext / "local.js").write_text(f"const REEL_KEY='{key}';")
+    browser = pw.chromium.launch_persistent_context(
+        str(root / "browser"), channel="chromium", headless=True,
+        args=[f"--disable-extensions-except={ext}", f"--load-extension={ext}"])
+    mock_page = """<!doctype html><textarea id="prompt-textarea"></textarea>
     <button data-testid="send-button" onclick="draw()">Send</button>
     <script>
     function draw(){
@@ -34,21 +41,34 @@ with TemporaryDirectory() as tmp, studio.sync_playwright() as pw:
       ctx.fillRect(0,0,540,960);
       const img=new Image();img.alt='Generated image';img.src=canvas.toDataURL();
       document.body.appendChild(img);
-      const b=document.createElement('button');b.textContent='Download image';
-      b.onclick=()=>{const a=document.createElement('a');a.download='test.png';
-        a.href=img.src;a.click()};
-      document.body.appendChild(b);document.querySelector('textarea').value='';
+      document.querySelector('textarea').value='';
     }
-    </script>""")
+    </script>"""
+    browser.route("https://chatgpt.com/**", lambda r:r.fulfill(content_type="text/html",body=mock_page))
+    worker = browser.service_workers[0] if browser.service_workers else browser.wait_for_event("serviceworker")
     source = root / "story.json"
     source.write_text(json.dumps(dict(caption="Test", cards=[
         dict(headline=color, visual=color, seconds=2) for color in ["Red", "Blue"]])))
-    with patch.object(studio, "browser") as mock, patch.object(studio.shutil, "which", return_value=None):
-        mock.return_value.__enter__.return_value = page
-        with patch.object(page, "goto"):
-            blocked(lambda: studio.run(source, "wrong"))
-            studio.run(source)
-        mock.assert_called_once_with("chat")
+    blocked(lambda: studio.run(source, "wrong"))
+    with patch.object(studio.shutil, "which", return_value=None):
+        from concurrent.futures import Future
+        future = Future()
+
+        def run_job():
+            try:
+                future.set_result(studio.run(source))
+            except Exception as exc:
+                future.set_exception(exc)
+
+        threading.Thread(target=run_job, daemon=True).start()
+        page = browser.new_page()
+        page.wait_for_timeout(700)
+        worker.evaluate("poll()")
+        for i in range(40):
+            page.wait_for_timeout(500)
+            if future.done():
+                break
+        future.result(timeout=1)
     browser.close()
     folder = next((root / "jobs").iterdir())
     assert (folder / "cards/01.png").read_bytes() != (folder / "cards/02.png").read_bytes()

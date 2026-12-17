@@ -20,3 +20,6 @@ pending.txt
 *.har
 *.zip
 storyboard.json
+
+extension/local.js
+extension.key

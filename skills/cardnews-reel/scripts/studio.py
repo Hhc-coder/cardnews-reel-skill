@@ -16,15 +16,11 @@ import imageio_ffmpeg
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
+import collector
 import cards
 import instagram as ig
 
 HOME = Path(os.environ.get("CARDNEWS_HOME", "~/.cardnews-reel")).expanduser().resolve()
-CHAT = "https://chatgpt.com/"
-EDITOR = '#prompt-textarea:visible, textarea[data-id="root"]:visible'
-IMAGES = '[data-testid="generated-image-preview"] img, img[alt*="Generated image"], img[alt*="생성된 이미지"]'
-
-
 @contextmanager
 def browser(service):
     with sync_playwright() as pw:
@@ -47,12 +43,7 @@ def username(value):
 
 
 def login():
-    with browser("chat") as page:
-        page.goto(CHAT, wait_until="domcontentloaded")
-        input("Sign in to ChatGPT in the new browser, then press Enter here. ")
-        page.goto(CHAT, wait_until="domcontentloaded")
-        page.locator(EDITOR).first.wait_for()
-        page.locator('[data-testid="accounts-profile-button"], [data-testid="profile-button"], button[aria-label*="profile menu" i], button[aria-label*="프로필 메뉴"]').first.wait_for()
+    print("Sign in to ChatGPT in regular Chrome. Load unpacked:", HOME / "extension")
     value = input("Instagram username (Enter for local video only): ").strip()
     if value:
         account = username(value)
@@ -73,47 +64,6 @@ def validate(path):
         im.verify()
 
 
-def generate(page, prompt, path, pending):
-    editor = page.locator(EDITOR).first
-    editor.wait_for()
-    if editor.evaluate("e => (e.value || e.innerText || '').trim()"):
-        raise ValueError("Existing draft. Stopped.")
-    pictures = page.locator(IMAGES)
-    before = pictures.count()
-    editor.fill(prompt)
-    send = page.locator('[data-testid="send-button"]:visible')
-    send.wait_for()
-    pending.write_text(path.name)
-    send.click()
-    image = pictures.nth(before)
-    image.wait_for(state="visible", timeout=600000)
-    page.wait_for_function(
-        """([selector,i]) => {
-          const img = document.querySelectorAll(selector)[i];
-          return img && img.complete && img.naturalWidth >= 512 &&
-            img.naturalHeight > img.naturalWidth &&
-            !document.querySelector('[data-testid="stop-button"]');
-        }""", arg=[IMAGES, before], timeout=600000)
-    image.hover()
-    container = image.locator("xpath=ancestor::*[.//button][1]")
-    download = container.get_by_role("button", name=re.compile(
-        r"^(Download|Download image|이미지 다운로드|다운로드)$", re.I))
-    with page.expect_download(timeout=60000) as event:
-        if download.count() == 1:
-            download.click()
-        else:
-            page.get_by_role("button", name=re.compile(
-                r"^(Download|Download image|이미지 다운로드|다운로드)$", re.I)).last.click()
-    tmp = path.with_suffix(".download")
-    event.value.save_as(tmp)
-    validate(tmp)
-    with Image.open(tmp) as im:
-        im.convert("RGB").save(path.with_suffix(".tmp"), format="PNG")
-    path.with_suffix(".tmp").replace(path)
-    tmp.unlink()
-    pending.unlink()
-
-
 def collect(folder, paths):
     pending = folder / "pending.txt"
     if pending.exists():
@@ -122,12 +72,7 @@ def collect(folder, paths):
                          "then remove pending.txt manually.")
     missing = [(i, p) for i, p in enumerate(paths, 1) if not p.exists()]
     if missing:
-        with browser("chat") as page:
-            page.goto(CHAT, wait_until="domcontentloaded")
-            for i, path in missing:
-                print(f"Generating card {i}/{len(paths)}", flush=True)
-                generate(page, (folder / "prompts" / f"{i:02}.txt").read_text(
-                    encoding="utf-8"), path, pending)
+        collector.receive(HOME, folder, missing)
     for path in paths:
         validate(path)
 

@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Cardnews Reel",
+  "version": "1.0.0",
+  "description": "Run local card jobs in a dedicated ChatGPT tab.",
+  "permissions": ["scripting", "alarms"],
+  "host_permissions": ["https://chatgpt.com/*", "http://127.0.0.1/*"],
+  "background": {"service_worker": "worker.js"},
+  "action": {"default_title": "Check for a local Reel job"}
+}
